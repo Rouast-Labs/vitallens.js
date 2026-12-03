@@ -23,7 +23,7 @@ Select a target below and run the command. Replace `YOUR_KEY` with your actual A
 | **Web Component** | **Vitals Scan:** A 30-second guided health check wizard. | `API_KEY=YOUR_KEY npm run start:scan` |
 | **Web Component** | **Vitals Monitor:** Continuous monitor. | `API_KEY=YOUR_KEY npm run start:monitor` |
 | **Web Component** | **File Processing:** Analyze a video file. | `API_KEY=YOUR_KEY npm run start:file` |
-| **Web Component** | **Advanced Widget:** Advanced tool for switching methods/files. | `API_KEY=YOUR_KEY npm run start:widget` |
+| **Web Component** | **Advanced Widget:** Advanced tool for switching between webcam and files. | `API_KEY=YOUR_KEY npm run start:widget` |
 | **Core API** | **Minimal Webcam:** Raw `VitalLens` class with custom HTML. | `API_KEY=YOUR_KEY npm run start:webcam-minimal` |
 | **Next.js** | **All web components** in a Next.js (App Router) app. | `cd examples/nextjs && npm install && NEXT_PUBLIC_VITALLENS_API_KEY=YOUR_KEY npm run dev` |
 | **Node.js** | **File Processing:** Analyze a video file server-side. | `API_KEY=YOUR_KEY npm run start:file-node` |
@@ -203,8 +203,7 @@ Use this for internal tools, admin panels, or debugging. It allows switching bet
 
 <div style="width: 100%; height: 600px;">
     <vitallens-widget 
-        api-key="YOUR_API_KEY" 
-        method="vitallens">
+        api-key="YOUR_API_KEY">
     </vitallens-widget>
 </div>
 ```

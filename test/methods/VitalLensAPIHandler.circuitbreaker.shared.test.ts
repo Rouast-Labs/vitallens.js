@@ -61,7 +61,6 @@ describe('VitalLensAPIHandler Circuit Breaker', () => {
   const mockOptions: VitalLensOptions = {
     apiKey: 'test-key',
     method: 'vitallens',
-    requestMode: 'rest',
   };
   let consoleErrorSpy: vi.SpyInstance;
   let consoleWarnSpy: vi.SpyInstance;

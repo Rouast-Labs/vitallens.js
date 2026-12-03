@@ -17,8 +17,6 @@ describe('SessionAdapter', () => {
         minWindowLength: 10,
         maxWindowLength: 10,
         minWindowLengthState: 16,
-        requiresState: false,
-        bufferOffset: 1,
         supportedVitals: ['heart_rate', 'ppg_waveform', 'respiratory_rate'],
       };
 
@@ -54,7 +52,7 @@ describe('SessionAdapter', () => {
 
     it('overrides fps_target when provided', () => {
       const methodConfig = {
-        method: 'pos',
+        method: 'vitallens',
         fpsTarget: 30,
         roiMethod: 'face',
         supportedVitals: [],

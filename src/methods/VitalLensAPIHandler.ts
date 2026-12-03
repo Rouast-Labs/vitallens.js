@@ -6,7 +6,6 @@ import {
   MethodConfig,
   Vital,
 } from '../types/core';
-import { MethodHandler } from './MethodHandler';
 import { Frame } from '../processing/Frame';
 import {
   VitalLensAPIError,
@@ -18,28 +17,47 @@ import { VitalMetadataCache } from '../utils/VitalMetadataCache';
 import { getApiOrigin } from '../utils/version';
 
 const STREAM_RESET_BUFFER_THRESHOLD = 100; // Frames
+const SUPPORTED_METHODS = [
+  'vitallens',
+  'vitallens-1.0',
+  'vitallens-1.1',
+  'vitallens-2.0',
+];
+const REMOVED_METHODS = ['pos', 'chrom', 'g'];
 
 /**
  * Handler for processing frames using the VitalLens API via REST.
  */
-export class VitalLensAPIHandler extends MethodHandler {
+export class VitalLensAPIHandler {
+  private config = {} as MethodConfig;
   private client: IRestClient;
   private options: VitalLensOptions;
   private ready = false;
   private requestedModelName?: string;
-  private resolvedModelName?: string;
 
   constructor(client: IRestClient, options: VitalLensOptions) {
-    super(options);
+    if (REMOVED_METHODS.includes(options.method)) {
+      throw new Error(
+        `The local method '${options.method}' has been removed. Use method 'vitallens' with an API key or proxyUrl instead.`
+      );
+    }
+    if (!SUPPORTED_METHODS.includes(options.method)) {
+      throw new Error(`Unsupported method: ${options.method}`);
+    }
     this.client = client;
     this.options = options;
 
-    if (
-      options.method.startsWith('vitallens') &&
-      options.method !== 'vitallens'
-    ) {
+    if (options.method !== 'vitallens') {
       this.requestedModelName = options.method;
     }
+  }
+
+  /**
+   * Returns the current method configuration.
+   * @returns The method configuration.
+   */
+  getConfig(): MethodConfig {
+    return this.config;
   }
 
   /**
@@ -103,12 +121,8 @@ export class VitalLensAPIHandler extends MethodHandler {
       minWindowLength: 16,
       // TODO: 900 assumes 40x40 inputs. Use computeBufferConfig(...).file_max from vitallens-core (input_size aware, ~625 at 48x48). Also update the (n_frames, 40, 40, 3) docstrings below.
       maxWindowLength: 900,
-      requiresState: true,
-      bufferOffset: 1.5,
       supportedVitals,
     };
-
-    this.resolvedModelName = response.resolved_model;
   }
 
   /**
@@ -124,14 +138,6 @@ export class VitalLensAPIHandler extends MethodHandler {
    */
   getReady(): boolean {
     return this.ready;
-  }
-
-  /**
-   * Get the method name. Subclasses must implement this.
-   * @returns The method name.
-   */
-  protected getMethodName(): string {
-    return this.resolvedModelName || 'VitalLens API';
   }
 
   /**

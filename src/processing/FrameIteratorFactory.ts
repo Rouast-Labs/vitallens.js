@@ -1,7 +1,6 @@
 import { MethodConfig, VitalLensOptions, VideoInput } from '../types/core';
 import { IFFmpegWrapper } from '../types/IFFmpegWrapper';
 import { FileFrameIterator } from './FileFrameIterator';
-import { FileRGBIterator } from './FileRGBIterator';
 import { StreamFrameIterator } from './StreamFrameIterator';
 import { IFrameIterator } from '../types/IFrameIterator';
 import { IFaceDetectionWorker } from '../types/IFaceDetectionWorker';
@@ -46,22 +45,12 @@ export class FrameIteratorFactory {
     ffmpeg: IFFmpegWrapper,
     faceDetectionWorker: IFaceDetectionWorker | null
   ): IFrameIterator {
-    if (this.options.method.startsWith('vitallens')) {
-      return new FileFrameIterator(
-        videoInput,
-        this.options,
-        this.getConfig,
-        faceDetectionWorker,
-        ffmpeg
-      );
-    } else {
-      return new FileRGBIterator(
-        videoInput,
-        this.options,
-        this.getConfig,
-        faceDetectionWorker,
-        ffmpeg
-      );
-    }
+    return new FileFrameIterator(
+      videoInput,
+      this.options,
+      this.getConfig,
+      faceDetectionWorker,
+      ffmpeg
+    );
   }
 }

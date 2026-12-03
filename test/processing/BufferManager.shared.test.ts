@@ -5,7 +5,6 @@ import { BufferManager } from '../../src/processing/BufferManager';
 import { MethodConfig, ROI } from '../../src/types/core';
 import { Frame } from '../../src/processing/Frame';
 import { FrameBuffer } from '../../src/processing/FrameBuffer';
-import { RGBBuffer } from '../../src/processing/RGBBuffer';
 import { getCore } from '../../src/core/wasmProvider';
 import {
   describe,
@@ -21,17 +20,6 @@ import {
 vi.mock('../../src/processing/FrameBuffer', () => {
   return {
     FrameBuffer: class {
-      add = vi.fn();
-      consume = vi.fn().mockResolvedValue('mock-frame');
-      clear = vi.fn();
-      size = vi.fn().mockReturnValue(5);
-    },
-  };
-});
-
-vi.mock('../../src/processing/RGBBuffer', () => {
-  return {
-    RGBBuffer: class {
       add = vi.fn();
       consume = vi.fn().mockResolvedValue('mock-frame');
       clear = vi.fn();
@@ -74,22 +62,8 @@ const mockMethodConfigVitalLens: MethodConfig = {
   roiMethod: 'face',
   minWindowLength: 5,
   maxWindowLength: 10,
-  requiresState: false,
-  bufferOffset: 1,
   supportedVitals: ['ppg_waveform', 'heart_rate'],
 };
-const mockMethodConfigPOS: MethodConfig = {
-  method: 'pos',
-  inputSize: 40,
-  fpsTarget: 30,
-  roiMethod: 'face',
-  minWindowLength: 5,
-  maxWindowLength: 10,
-  requiresState: false,
-  bufferOffset: 0,
-  supportedVitals: ['ppg_waveform', 'heart_rate'],
-};
-
 describe('BufferManager', () => {
   let bufferManager: BufferManager;
 
@@ -107,29 +81,13 @@ describe('BufferManager', () => {
   });
 
   describe('processTarget', () => {
-    it('creates a new FrameBuffer for vitallens methods when action is Create', () => {
+    it('creates a new FrameBuffer when action is Create', () => {
       mockPlanner.evaluateTarget.mockReturnValueOnce({ action: 'Create' });
 
-      const result = bufferManager.processTarget(
-        mockROI,
-        1000,
-        mockMethodConfigVitalLens
-      );
+      bufferManager.processTarget(mockROI, 1000, mockMethodConfigVitalLens);
 
-      expect(result).toEqual(mockROI);
-      expect(bufferManager.isEmpty()).toBe(false);
-    });
-
-    it('creates a new RGBBuffer for classical methods when action is Create', () => {
-      mockPlanner.evaluateTarget.mockReturnValueOnce({ action: 'Create' });
-
-      const result = bufferManager.processTarget(
-        mockROI,
-        1000,
-        mockMethodConfigPOS
-      );
-
-      expect(result).toEqual(mockROI);
+      const internalBuffer = (bufferManager as any).buffers.get('mock-uuid');
+      expect(internalBuffer.roi).toEqual(mockROI);
       expect(bufferManager.isEmpty()).toBe(false);
     });
 
@@ -143,28 +101,19 @@ describe('BufferManager', () => {
         action: 'KeepAlive',
         matched_id: 'mock-uuid',
       });
-      const result = bufferManager.processTarget(
-        mockROI,
-        2000,
-        mockMethodConfigVitalLens
-      );
+      bufferManager.processTarget(mockROI, 2000, mockMethodConfigVitalLens);
 
-      expect(result).toEqual(mockROI);
       // Access private map to check if lastSeen updated
       const internalBuffer = (bufferManager as any).buffers.get('mock-uuid');
       expect(internalBuffer.lastSeen).toBe(2000);
     });
 
-    it('returns null when action is Ignore', () => {
+    it('creates no buffer when action is Ignore', () => {
       mockPlanner.evaluateTarget.mockReturnValueOnce({ action: 'Ignore' });
 
-      const result = bufferManager.processTarget(
-        mockROI,
-        1000,
-        mockMethodConfigVitalLens
-      );
+      bufferManager.processTarget(mockROI, 1000, mockMethodConfigVitalLens);
 
-      expect(result).toBeNull();
+      expect(bufferManager.isEmpty()).toBe(true);
     });
   });
 
@@ -213,7 +162,7 @@ describe('BufferManager', () => {
       const internalBuffer = (bufferManager as any).buffers.get(
         'mock-uuid'
       ).buffer;
-      expect(internalBuffer.add).toHaveBeenCalledWith(frame, undefined);
+      expect(internalBuffer.add).toHaveBeenCalledWith(frame);
     });
   });
 

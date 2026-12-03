@@ -38,7 +38,6 @@ describe('VitalLensController Integration (Node)', () => {
     const options: VitalLensOptions = {
       apiKey: API_KEY,
       method: 'vitallens',
-      requestMode: 'rest',
       origin: 'test',
     };
 

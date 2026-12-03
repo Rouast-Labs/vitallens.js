@@ -20,8 +20,6 @@ describe('FrameBuffer', () => {
       roiMethod: 'face',
       minWindowLength: 3,
       maxWindowLength: 5,
-      requiresState: false,
-      bufferOffset: 1,
       supportedVitals: ['heart_rate', 'ppg_waveform'],
     });
   });
@@ -139,6 +137,9 @@ describe('FrameBuffer', () => {
     const consumedFrames = await buffer.consume(4, 2);
     expect(consumedFrames!.getShape()[0]).toBe(4);
     expect((buffer as any).buffer.size).toBe(3); // 5 total - 4 consumed + 2 kept
+    expect(Array.from((buffer as any).buffer.keys()).sort()).toEqual([
+      1002, 1003, 1004,
+    ]);
   });
 
   test('clears all frames on clear()', async () => {

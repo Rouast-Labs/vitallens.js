@@ -1,8 +1,6 @@
 import { MethodConfig, ROI } from '../types/core';
 import { Frame } from './Frame';
-import { Buffer } from './Buffer';
 import { FrameBuffer } from './FrameBuffer';
-import { RGBBuffer } from './RGBBuffer';
 import { getCoreSync } from '../core/wasmProvider';
 
 interface BufferAction {
@@ -39,7 +37,7 @@ interface BufferPlanner {
 export class BufferManager {
   private buffers: Map<
     string,
-    { buffer: Buffer; createdAt: number; lastSeen: number; roi: ROI }
+    { buffer: FrameBuffer; createdAt: number; lastSeen: number; roi: ROI }
   >;
   private state: Float32Array | null = null;
   private planner: BufferPlanner | null = null;
@@ -70,9 +68,9 @@ export class BufferManager {
     targetRoi: ROI,
     timestamp: number,
     methodConfig: MethodConfig
-  ): ROI | null {
+  ): void {
     this.ensurePlanner(methodConfig);
-    if (!this.planner) return null;
+    if (!this.planner) return;
 
     const activeBuffers = Array.from(this.buffers.entries()).map(
       ([id, data]) => ({
@@ -100,27 +98,18 @@ export class BufferManager {
 
     if (action.action === 'Create') {
       const newId = crypto.randomUUID();
-      let newBuffer: Buffer;
-      if (methodConfig.method.startsWith('vitallens')) {
-        newBuffer = new FrameBuffer(targetRoi, methodConfig);
-      } else {
-        newBuffer = new RGBBuffer(targetRoi, methodConfig);
-      }
       this.buffers.set(newId, {
-        buffer: newBuffer,
+        buffer: new FrameBuffer(targetRoi, methodConfig),
         createdAt: timestamp,
         lastSeen: timestamp,
         roi: targetRoi,
       });
-      return targetRoi;
     } else if (action.action === 'KeepAlive') {
       const matchedId = action.matched_id;
       if (matchedId && this.buffers.has(matchedId)) {
         this.buffers.get(matchedId)!.lastSeen = timestamp;
-        return this.buffers.get(matchedId)!.roi;
       }
     }
-    return null;
   }
 
   poll(
@@ -164,9 +153,9 @@ export class BufferManager {
     return plan.command;
   }
 
-  async add(frame: Frame, overrideRoi?: ROI): Promise<void> {
+  async add(frame: Frame): Promise<void> {
     for (const { buffer } of this.buffers.values()) {
-      await buffer.add(frame, overrideRoi);
+      await buffer.add(frame);
     }
   }
 

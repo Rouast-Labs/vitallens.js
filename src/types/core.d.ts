@@ -25,9 +25,14 @@ export type Vital =
   | (string & {});
 
 /**
- * Represents the rPPG methods.
+ * Represents the VitalLens models.
  */
-export type Method = 'vitallens' | 'pos' | 'chrom' | 'g' | (string & {});
+export type Method =
+  | 'vitallens'
+  | 'vitallens-1.0'
+  | 'vitallens-1.1'
+  | 'vitallens-2.0'
+  | (string & {});
 
 /**
  * Options for configuring the VitalLens library.
@@ -38,7 +43,6 @@ export interface VitalLensOptions {
   proxyUrl?: string;
   origin?: 'vitallens.js' | 'test';
   waveformMode?: 'incremental' | 'windowed' | 'global';
-  requestMode?: 'rest';
   overrideFpsTarget?: number;
   globalRoi?: ROI;
   fDetFs?: number;
@@ -46,7 +50,7 @@ export interface VitalLensOptions {
 }
 
 /**
- * Options for configuring a method.
+ * Configuration of the resolved model.
  */
 export interface MethodConfig {
   method: Method;
@@ -56,8 +60,6 @@ export interface MethodConfig {
   minWindowLength: number;
   minWindowLengthState?: number;
   maxWindowLength: number;
-  requiresState: boolean;
-  bufferOffset: number;
   supportedVitals: Vital[];
 }
 

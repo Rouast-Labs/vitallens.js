@@ -1,7 +1,6 @@
 import { getCore } from './wasmProvider';
 import { BufferManager } from '../processing/BufferManager';
-import { MethodHandler } from '../methods/MethodHandler';
-import { MethodHandlerFactory } from '../methods/MethodHandlerFactory';
+import { VitalLensAPIHandler } from '../methods/VitalLensAPIHandler';
 import {
   VitalLensOptions,
   VitalLensResult,
@@ -10,7 +9,6 @@ import {
   Vital,
 } from '../types/core';
 import { IVitalLensController } from '../types/IVitalLensController';
-import { METHODS_CONFIG } from '../config/methodsConfig';
 import { Session } from '../processing/Session';
 import { isBrowser } from '../utils/env';
 import { IRestClient } from '../types/IRestClient';
@@ -41,8 +39,7 @@ export abstract class VitalLensControllerBase implements IVitalLensController {
   protected frameIteratorFactory: FrameIteratorFactory | null = null;
   protected bufferManager: BufferManager;
   protected streamProcessor: IStreamProcessor | null = null;
-  protected methodHandler: MethodHandler;
-  protected methodConfig: MethodConfig;
+  protected methodHandler: VitalLensAPIHandler;
   protected faceDetectionWorker: IFaceDetectionWorker | null = null;
   protected detectorReady = false;
   protected stageTimer: StageTimer;
@@ -57,7 +54,6 @@ export abstract class VitalLensControllerBase implements IVitalLensController {
     this.connectionMonitor = new ConnectionMonitor((info) =>
       this.dispatchEvent('status', { stage: 'slowConnection', ...info })
     );
-    this.methodConfig = METHODS_CONFIG[this.options.method];
     this.bufferManager = new BufferManager();
     this.methodHandler = this.createMethodHandler(options);
     this.frameIteratorFactory = new FrameIteratorFactory(options, () =>
@@ -130,7 +126,7 @@ export abstract class VitalLensControllerBase implements IVitalLensController {
     frameIterator: IFrameIterator,
     bufferManager: BufferManager,
     faceDetectionWorker: IFaceDetectionWorker | null,
-    methodHandler: MethodHandler,
+    methodHandler: VitalLensAPIHandler,
     onPredict: (result: VitalLensResult) => Promise<void>,
     onNoFace: () => Promise<void>,
     onStreamReset: () => Promise<void>,
@@ -144,22 +140,17 @@ export abstract class VitalLensControllerBase implements IVitalLensController {
   ): IStreamProcessor;
 
   /**
-   * Creates the appropriate method handler based on the options.
+   * Creates the API handler.
    * @param options - Configuration options.
    * @returns The method handler instance.
    */
-  protected createMethodHandler(options: VitalLensOptions): MethodHandler {
-    const requestMode = options.requestMode || 'rest';
-    const dependencies = {
-      restClient:
-        options.method.startsWith('vitallens') && requestMode === 'rest'
-          ? this.createRestClient(
-              this.options.apiKey ?? '',
-              this.options.proxyUrl
-            )
-          : undefined,
-    };
-    return MethodHandlerFactory.createHandler(options, dependencies);
+  protected createMethodHandler(
+    options: VitalLensOptions
+  ): VitalLensAPIHandler {
+    return new VitalLensAPIHandler(
+      this.createRestClient(options.apiKey ?? '', options.proxyUrl),
+      options
+    );
   }
 
   /**

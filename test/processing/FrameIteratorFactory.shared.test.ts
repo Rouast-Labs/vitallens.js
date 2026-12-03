@@ -1,6 +1,5 @@
 import { FrameIteratorFactory } from '../../src/processing/FrameIteratorFactory';
 import { FileFrameIterator } from '../../src/processing/FileFrameIterator';
-import { FileRGBIterator } from '../../src/processing/FileRGBIterator';
 import { MethodConfig, VitalLensOptions } from '../../src/types';
 import { describe, expect, vi, it } from 'vitest';
 
@@ -45,8 +44,6 @@ const methodConfig: MethodConfig = {
   roiMethod: 'face',
   minWindowLength: 5,
   maxWindowLength: 10,
-  requiresState: false,
-  bufferOffset: 1,
   supportedVitals: ['ppg_waveform', 'heart_rate'],
 };
 
@@ -54,7 +51,7 @@ describe('FrameIteratorFactory', () => {
   let factory: FrameIteratorFactory;
 
   describe('createFileFrameIterator', () => {
-    it('should create a FileFrameIterator for "vitallens" method', () => {
+    it('should create a FileFrameIterator', () => {
       const videoInput = 'test.mp4';
       // Create a factory with options that indicate "vitallens" is the selected method.
       factory = new FrameIteratorFactory(
@@ -67,20 +64,6 @@ describe('FrameIteratorFactory', () => {
         dummyFaceDetectionWorker
       );
       expect(iterator).toBeInstanceOf(FileFrameIterator);
-    });
-
-    it('should create a FileRGBIterator for non-"vitallens" method', () => {
-      // Create a factory with options that indicate another method (e.g. "pos").
-      factory = new FrameIteratorFactory(
-        { method: 'pos' } as VitalLensOptions,
-        () => methodConfig
-      );
-      const iterator = factory.createFileFrameIterator(
-        'test.mp4',
-        dummyFFmpeg,
-        dummyFaceDetectionWorker
-      );
-      expect(iterator).toBeInstanceOf(FileRGBIterator);
     });
   });
 });

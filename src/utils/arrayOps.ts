@@ -5,13 +5,9 @@ import { ROI } from '../types/core';
 /**
  * Merges an array of Frame objects into a single Frame asynchronously.
  * @param frames - An array of Frame objects to merge.
- * @param keepTensor - Whether to keep the tensor in the resulting frame.
  * @returns A Promise resolving to a single Frame with concatenated data and concatenated timestamps.
  */
-export async function mergeFrames(
-  frames: Frame[],
-  keepTensor: boolean = false
-): Promise<Frame> {
+export async function mergeFrames(frames: Frame[]): Promise<Frame> {
   if (frames.length === 0) {
     throw new Error('Cannot merge an empty array of frames.');
   }
@@ -33,16 +29,12 @@ export async function mergeFrames(
   // Wrap in a Frame
   const mergedFrame = await Frame.fromTensor(
     concatenatedTensor,
-    keepTensor,
+    false,
     concatenatedTimestamps,
     concatenatedROIs
   );
 
-  if (keepTensor) {
-    mergedFrame.retain();
-  } else {
-    concatenatedTensor.dispose();
-  }
+  concatenatedTensor.dispose();
 
   return mergedFrame;
 }

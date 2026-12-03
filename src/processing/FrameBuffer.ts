@@ -1,7 +1,7 @@
 import tf from 'tfjs-provider';
 import { Frame } from './Frame';
-import { Buffer } from './Buffer';
-import { ROI } from '../types';
+import { MethodConfig, ROI } from '../types/core';
+import { mergeFrames } from '../utils/arrayOps';
 
 /**
  * Resizes an image to size x size. Above 2x downscaling, averages boxes of source
@@ -24,18 +24,83 @@ export function downsample(image: tf.Tensor3D, size: number): tf.Tensor3D {
 /**
  * A buffer implementation for managing frames with specific preprocessing.
  */
-export class FrameBuffer extends Buffer {
+export class FrameBuffer {
+  private buffer: Map<number, Frame> = new Map(); // Frame data mapped by timestamp
+
+  constructor(
+    private roi: ROI,
+    private methodConfig: MethodConfig
+  ) {}
+
+  /**
+   * Get the current buffer size.
+   * @returns The size of the buffer.
+   */
+  size(): number {
+    return this.buffer.size;
+  }
+
+  /**
+   * Adds a frame to the buffer.
+   * @param frame - The frame to add.
+   */
+  async add(frame: Frame): Promise<void> {
+    const processedFrame = await this.preprocess(frame, true);
+    const frameTime = frame.getTimestamp()[0];
+    this.buffer.set(frameTime, processedFrame);
+
+    // Maintain the maximum buffer size
+    while (this.buffer.size > this.methodConfig.maxWindowLength) {
+      const oldestKey = Math.min(...this.buffer.keys());
+      const oldestFrame = this.buffer.get(oldestKey);
+      if (oldestFrame) oldestFrame.release();
+      this.buffer.delete(oldestKey);
+    }
+  }
+
+  /**
+   * Consumes a specific number of frames from the buffer and retains a specific overlap count.
+   */
+  async consume(takeCount: number, keepCount: number): Promise<Frame | null> {
+    const keys = Array.from(this.buffer.keys()).sort((a, b) => a - b);
+    if (keys.length === 0) return null;
+
+    const consumedKeys = keys.slice(0, takeCount);
+    const retainKeys = consumedKeys.slice(-keepCount);
+
+    const consumedFrames = consumedKeys.map((key) => this.buffer.get(key)!);
+
+    return mergeFrames(consumedFrames).then((mergedFrame) => {
+      for (const key of consumedKeys) {
+        if (!retainKeys.includes(key)) {
+          const frame = this.buffer.get(key);
+          frame?.release();
+          this.buffer.delete(key);
+        }
+      }
+      return mergedFrame;
+    });
+  }
+
+  /**
+   * Clears the buffer.
+   */
+  clear(): void {
+    for (const frame of this.buffer.values()) {
+      frame.release();
+    }
+    this.buffer.clear();
+  }
+
   /**
    * Preprocesses a frame by cropping and resizing it.
    * @param frame - The frame to preprocess.
    * @param keepTensor - Whether to keep the tensor in the resulting frame.
-   * @param overrideRoi - Use this ROI instead of buffer ROI (optional).
    * @returns The processed frame.
    */
-  protected async preprocess(
+  private async preprocess(
     frame: Frame,
-    keepTensor: boolean = false,
-    overrideRoi?: ROI
+    keepTensor: boolean = false
   ): Promise<Frame> {
     // Assert that the frame data is a 3D tensor
     const shape = frame.getShape();
@@ -50,7 +115,7 @@ export class FrameBuffer extends Buffer {
       );
     }
 
-    const roi = overrideRoi ?? this.roi;
+    const roi = this.roi;
 
     // Validate ROI dimensions
     if (
