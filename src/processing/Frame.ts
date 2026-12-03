@@ -170,40 +170,6 @@ export class Frame {
   }
 
   /**
-   * Creates a Frame from a Float32Array (no tf.Tensor involved).
-   * @param array The Float32Array containing data.
-   * @param shape The shape of the data (e.g. [nFrames, height, width, channels]).
-   * @param timestamp Optional timestamps.
-   * @param roi Optional regions of interest.
-   * @returns Newly instantiated Frame
-   */
-  static fromFloat32Array(
-    array: Float32Array,
-    shape: number[],
-    timestamp?: number[],
-    roi?: ROI[]
-  ): Frame {
-    const rawData = array.buffer as ArrayBuffer;
-    const expectedSize = shape.reduce((a, b) => a * b, 1);
-    const actualSize = getActualSizeFromRawData(rawData, 'float32');
-
-    if (expectedSize !== actualSize) {
-      throw new Error(
-        `Mismatch in raw data size: expected ${expectedSize}, but got ${actualSize}`
-      );
-    }
-
-    return new Frame({
-      rawData,
-      shape,
-      dtype: 'float32',
-      keepTensor: false,
-      timestamp,
-      roi,
-    });
-  }
-
-  /**
    * Reconstructs a Frame instance from transferable data.
    * @param data The transferable data object.
    * @returns Newly instantiated Frame

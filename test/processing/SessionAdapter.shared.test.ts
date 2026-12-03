@@ -54,7 +54,7 @@ describe('SessionAdapter', () => {
 
     it('overrides fps_target when provided', () => {
       const methodConfig = {
-        method: 'pos',
+        method: 'vitallens',
         fpsTarget: 30,
         roiMethod: 'face',
         supportedVitals: [],

@@ -99,39 +99,6 @@ export function getRepresentativeROI(rois: ROI[]): ROI {
 }
 
 /**
- * Compute the union of an array of ROIs.
- * @param rois - Array of ROIs.
- * @returns The union ROI that encompasses all input ROIs.
- */
-export function getUnionROI(rois: ROI[]): ROI {
-  if (rois.length === 0) {
-    throw new Error('The ROI array is empty.');
-  }
-
-  // Compute the smallest x and y (top-left corner) and the largest x and y (bottom-right corner)
-  const xMin = Math.min(...rois.map((roi) => roi.x0));
-  const yMin = Math.min(...rois.map((roi) => roi.y0));
-  const xMax = Math.max(...rois.map((roi) => roi.x1));
-  const yMax = Math.max(...rois.map((roi) => roi.y1));
-
-  // Create the union ROI
-  const unionROI = {
-    x0: xMin,
-    y0: yMin,
-    x1: xMax,
-    y1: yMax,
-  };
-
-  // Ensure width and height are even
-  return {
-    x0: unionROI.x0,
-    y0: unionROI.y0,
-    x1: (unionROI.x1 - unionROI.x0) % 2 != 0 ? unionROI.x1 - 1 : unionROI.x1,
-    y1: (unionROI.y1 - unionROI.y0) % 2 != 0 ? unionROI.y1 - 1 : unionROI.y1,
-  };
-}
-
-/**
  * Check whether a face is sufficiently inside the ROI.
  * @param face - The face represented as an ROI { x0, y0, x1, y1 }.
  * @param roi - The region of interest (ROI) represented as { x0, y0, x1, y1 }.

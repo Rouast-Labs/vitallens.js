@@ -26,7 +26,6 @@ The library provides:
 - **High-Fidelity Accuracy:** A simple interface to the VitalLens API for state-of-the-art estimation (heart rate, respiratory rate, HRV).
 - **Universal Support:** Works seamlessly in the Browser and Node.js with support for real-time webcam streams and files.
 - **Web Components:** Drop-in UI widgets for instant integration into your web application.
-- **Local Fallbacks:** Implementations of classic rPPG algorithms (`pos`, `chrom`, `g`) for local, API-free processing.
 - **Fast Face Detection:** Integrated rapid face detection with support for global ROI skipping to maximize performance.
 
 Using a different language or platform? We also have a [Python client](https://github.com/Rouast-Labs/vitallens-python) and [iOS SDK](https://github.com/Rouast-Labs/vitallens-ios).

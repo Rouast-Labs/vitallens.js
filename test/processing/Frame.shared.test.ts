@@ -139,32 +139,6 @@ describe('Frame Class', () => {
     });
   });
 
-  describe('fromFloat32Array', () => {
-    test('initializes correctly', () => {
-      const shape = [2, 2];
-      const timestamp = [0.5, 1.0, 1.5, 2.0];
-      const data = new Float32Array([1.1, 2.2, 3.3, 4.4]);
-      const frame = Frame.fromFloat32Array(data, shape, timestamp, mockROI);
-
-      expect(frame.getShape()).toEqual(shape);
-      expect(frame.getDType()).toBe('float32');
-      expect(frame.getTimestamp()).toEqual(timestamp);
-      expect(frame.getROI()).toEqual(mockROI);
-
-      // Retrieve data and compare values.
-      const retrievedData = frame.getFloat32Array();
-      expect(Array.from(retrievedData)).toEqual(Array.from(data));
-    });
-
-    test('throws for mismatched raw data size', () => {
-      const shape = [2, 2]; // expects 4 elements
-      const data = new Float32Array([1.1, 2.2, 3.3]); // Only 3 elements
-      expect(() => Frame.fromFloat32Array(data, shape)).toThrow(
-        /Mismatch in raw data size/
-      );
-    });
-  });
-
   describe('fromTransferable', () => {
     test('initializes correctly from transferable data', () => {
       const rawData = new Uint8Array([10, 20, 30]).buffer;
@@ -317,7 +291,12 @@ describe('Frame Class', () => {
   describe('getFloat32Array', () => {
     test('returns Float32Array for float32 dtype', () => {
       const data = new Float32Array([0.5, 1.5, 2.5]);
-      const frame = Frame.fromFloat32Array(data, [3], [0.1, 0.2, 0.3], mockROI);
+      const frame = new Frame({
+        rawData: data.buffer,
+        shape: [3],
+        dtype: 'float32',
+        keepTensor: false,
+      });
       expect(Array.from(frame.getFloat32Array())).toEqual(Array.from(data));
     });
 

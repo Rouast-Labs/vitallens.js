@@ -3,7 +3,6 @@
 
 import { VitalLensControllerBase } from '../../src/core/VitalLensController.base';
 import { BufferManager } from '../../src/processing/BufferManager';
-import { MethodHandlerFactory } from '../../src/methods/MethodHandlerFactory';
 import { Session } from '../../src/processing/Session';
 import {
   MethodConfig,
@@ -14,7 +13,7 @@ import { IRestClient } from '../../src/types/IRestClient';
 import { IFFmpegWrapper } from '../../src/types/IFFmpegWrapper';
 import { IFaceDetectionWorker } from '../../src/types/IFaceDetectionWorker';
 import { IFrameIterator } from '../../src/types/IFrameIterator';
-import { MethodHandler } from '../../src/methods/MethodHandler';
+import { VitalLensAPIHandler } from '../../src/methods/VitalLensAPIHandler';
 import { IStreamProcessor } from '../../src/types/IStreamProcessor';
 import { FrameIteratorFactory } from '../../src/processing/FrameIteratorFactory';
 import { describe, test, expect, beforeEach, vi } from 'vitest';
@@ -39,8 +38,7 @@ vi.mock('../../src/core/wasmProvider', () => {
 });
 vi.mock('../../src/processing/BufferManager');
 vi.mock('../../src/processing/FrameIteratorFactory');
-vi.mock('../../src/methods/MethodHandler');
-vi.mock('../../src/methods/MethodHandlerFactory');
+vi.mock('../../src/methods/VitalLensAPIHandler');
 vi.mock('../../src/processing/Session');
 
 class TestVitalLensController extends VitalLensControllerBase {
@@ -77,7 +75,7 @@ class TestVitalLensController extends VitalLensControllerBase {
     frameIterator: IFrameIterator,
     bufferManager: BufferManager,
     faceDetectionWorker: IFaceDetectionWorker | null,
-    methodHandler: MethodHandler,
+    methodHandler: VitalLensAPIHandler,
     onPredict: (result: VitalLensResult) => Promise<void>,
     onNoFace: () => Promise<void>,
     onStreamReset: () => Promise<void>,
@@ -104,12 +102,16 @@ describe('VitalLensControllerBase', () => {
   let mockStreamProcessor: Partial<IStreamProcessor>;
 
   beforeEach(() => {
-    (MethodHandlerFactory.createHandler as vi.Mock).mockReturnValue({
-      init: vi.fn(),
-      cleanup: vi.fn(),
-      getReady: vi.fn().mockReturnValue(true),
-      process: vi.fn(),
-    });
+    (VitalLensAPIHandler as unknown as vi.Mock).mockImplementation(
+      function () {
+        return {
+          init: vi.fn(),
+          cleanup: vi.fn(),
+          getReady: vi.fn().mockReturnValue(true),
+          process: vi.fn(),
+        };
+      }
+    );
     controller = new TestVitalLensController(mockOptions);
     controller['streamProcessor'] = null;
   });
@@ -118,9 +120,9 @@ describe('VitalLensControllerBase', () => {
     test('should initialize components', () => {
       expect(BufferManager).toHaveBeenCalled();
       expect(FrameIteratorFactory).toHaveBeenCalled();
-      expect(MethodHandlerFactory.createHandler).toHaveBeenCalledWith(
-        mockOptions,
-        expect.any(Object)
+      expect(VitalLensAPIHandler).toHaveBeenCalledWith(
+        expect.any(Object),
+        mockOptions
       );
     });
     test('should create faceDetectionWorker if globalRoi is undefined', () => {
@@ -139,35 +141,13 @@ describe('VitalLensControllerBase', () => {
   });
 
   describe('createMethodHandler', () => {
-    test('should create a MethodHandler with correct dependencies (REST)', () => {
-      const optionsWithRest: VitalLensOptions = {
-        apiKey: 'test-key',
-        method: 'vitallens',
-        requestMode: 'rest',
-      };
-      const methodHandlerWithRest =
-        controller['createMethodHandler'](optionsWithRest);
-      expect(MethodHandlerFactory.createHandler).toHaveBeenCalledWith(
-        optionsWithRest,
-        {
-          restClient: expect.any(Object),
-        }
+    test('should create a VitalLensAPIHandler with a REST client', () => {
+      const handler = controller['createMethodHandler'](mockOptions);
+      expect(VitalLensAPIHandler).toHaveBeenCalledWith(
+        expect.objectContaining({ sendFrames: expect.any(Function) }),
+        mockOptions
       );
-      expect(methodHandlerWithRest).toBeDefined();
-    });
-
-    test('should create a MethodHandler without requiring an apiKey for non-vitallens methods', () => {
-      const optionsForOtherMethod: VitalLensOptions = { method: 'pos' };
-      const methodHandler = controller['createMethodHandler'](
-        optionsForOtherMethod
-      );
-      expect(MethodHandlerFactory.createHandler).toHaveBeenCalledWith(
-        optionsForOtherMethod,
-        {
-          restClient: undefined,
-        }
-      );
-      expect(methodHandler).toBeDefined();
+      expect(handler).toBeDefined();
     });
   });
 

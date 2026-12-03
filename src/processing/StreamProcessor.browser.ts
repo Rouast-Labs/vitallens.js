@@ -33,7 +33,7 @@ export class StreamProcessor extends StreamProcessorBase {
   }
 
   /**
-   * Clears the ROI, buffers and the held face.
+   * Clears the buffers and the held face.
    */
   reset(): void {
     super.reset();
@@ -111,8 +111,6 @@ export class StreamProcessor extends StreamProcessorBase {
       // A miss keeps the current ROI until no face was found for the hold time
       if (this.holdFace(null, timestamp)) return;
       // No face detected.
-      this.roi = null;
-      this.pendingRoi = null;
       this.bufferManager.cleanup();
       this.onNoFace();
       return;
@@ -136,14 +134,7 @@ export class StreamProcessor extends StreamProcessorBase {
         true
       );
 
-      const activeRoi = this.bufferManager.processTarget(
-        newRoi,
-        timestamp,
-        this.methodConfig
-      );
-      if (activeRoi) {
-        this.pendingRoi = activeRoi;
-      }
+      this.bufferManager.processTarget(newRoi, timestamp, this.methodConfig);
     }
   }
 }

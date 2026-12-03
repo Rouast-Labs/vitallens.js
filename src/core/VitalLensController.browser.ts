@@ -2,7 +2,7 @@ import { VitalLensControllerBase } from './VitalLensController.base';
 import { MethodConfig, VitalLensOptions, VitalLensResult } from '../types/core';
 import { IRestClient } from '../types/IRestClient';
 import { RestClient } from '../utils/RestClient.browser';
-import { MethodHandler } from '../methods/MethodHandler';
+import { VitalLensAPIHandler } from '../methods/VitalLensAPIHandler';
 import { BufferManager } from '../processing/BufferManager';
 import { IFrameIterator } from '../types/IFrameIterator';
 import { IStreamProcessor } from '../types/IStreamProcessor';
@@ -61,7 +61,7 @@ export class VitalLensController extends VitalLensControllerBase {
     frameIterator: IFrameIterator,
     bufferManager: BufferManager,
     faceDetectionWorker: IFaceDetectionWorker | null,
-    methodHandler: MethodHandler,
+    methodHandler: VitalLensAPIHandler,
     onPredict: (result: VitalLensResult) => Promise<void>,
     onNoFace: () => Promise<void>,
     onStreamReset: () => Promise<void>,

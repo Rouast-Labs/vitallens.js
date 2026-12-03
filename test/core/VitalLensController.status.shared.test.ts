@@ -7,8 +7,7 @@ import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 vi.mock('../../src/core/wasmProvider', () => ({ getCore: vi.fn() }));
 vi.mock('../../src/processing/BufferManager');
 vi.mock('../../src/processing/FrameIteratorFactory');
-vi.mock('../../src/methods/MethodHandler');
-vi.mock('../../src/methods/MethodHandlerFactory');
+vi.mock('../../src/methods/VitalLensAPIHandler');
 vi.mock('../../src/processing/Session');
 
 let workerListener: ((ev: any) => void) | null = null;

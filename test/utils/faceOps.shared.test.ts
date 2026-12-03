@@ -1,7 +1,6 @@
 import {
   getROIForMethod,
   getRepresentativeROI,
-  getUnionROI,
   checkFaceInROI,
   checkROIInFace,
   getVitalMetadata,
@@ -75,18 +74,6 @@ describe('getRepresentativeROI', () => {
     ];
     const result = getRepresentativeROI(rois);
     expect(result).toEqual({ x0: 5, y0: 5, x1: 17, y1: 17 });
-  });
-});
-
-describe('getUnionROI', () => {
-  it('returns the union ROI that encompasses all input ROIs', () => {
-    const rois = [
-      { x0: 0, y0: 0, x1: 10, y1: 10 },
-      { x0: 5, y0: 5, x1: 25, y1: 25 },
-      { x0: 15, y0: 15, x1: 25, y1: 25 },
-    ];
-    const result = getUnionROI(rois);
-    expect(result).toEqual({ x0: 0, y0: 0, x1: 24, y1: 24 });
   });
 });
 

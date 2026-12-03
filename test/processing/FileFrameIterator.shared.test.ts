@@ -119,12 +119,12 @@ class DummyFaceDetectionWorker implements IFaceDetectionWorker {
 
 // Dummy options and method config.
 const dummyOptions: VitalLensOptions = {
-  method: 'pos',
+  method: 'vitallens',
   fDetFs: 1.0,
 };
 
 const dummyMethodConfig: MethodConfig = {
-  method: 'pos',
+  method: 'vitallens',
   fpsTarget: 5,
   roiMethod: 'face',
   maxWindowLength: 3,

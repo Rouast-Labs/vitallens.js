@@ -27,7 +27,12 @@ export type Vital =
 /**
  * Represents the rPPG methods.
  */
-export type Method = 'vitallens' | 'pos' | 'chrom' | 'g' | (string & {});
+export type Method =
+  | 'vitallens'
+  | 'vitallens-1.0'
+  | 'vitallens-1.1'
+  | 'vitallens-2.0'
+  | (string & {});
 
 /**
  * Options for configuring the VitalLens library.

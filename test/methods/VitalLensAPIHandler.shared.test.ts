@@ -66,6 +66,26 @@ const mockRestClient: Partial<IRestClient> = {
   ),
 };
 
+describe('VitalLensAPIHandler method names', () => {
+  const create = (method: string) =>
+    new VitalLensAPIHandler(mockRestClient as IRestClient, { method });
+
+  it.each(['vitallens', 'vitallens-1.0', 'vitallens-1.1', 'vitallens-2.0'])(
+    'accepts %s',
+    (method) => {
+      expect(() => create(method)).not.toThrow();
+    }
+  );
+
+  it.each(['pos', 'chrom', 'g'])('says that %s has been removed', (method) => {
+    expect(() => create(method)).toThrow('has been removed');
+  });
+
+  it('rejects unknown methods', () => {
+    expect(() => create('unknown')).toThrow('Unsupported method: unknown');
+  });
+});
+
 describe('VitalLensAPIHandler', () => {
   const mockOptionsREST: VitalLensOptions = {
     apiKey: 'test-key',

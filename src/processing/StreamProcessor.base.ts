@@ -1,6 +1,6 @@
-import { MethodConfig, ROI, VitalLensOptions, VitalLensResult } from '../types';
+import { MethodConfig, VitalLensOptions, VitalLensResult } from '../types';
 import { BufferManager } from './BufferManager';
-import { MethodHandler } from '../methods/MethodHandler';
+import { VitalLensAPIHandler } from '../methods/VitalLensAPIHandler';
 import { Frame } from './Frame';
 import { IFrameIterator } from '../types/IFrameIterator';
 import {
@@ -24,12 +24,10 @@ export abstract class StreamProcessorBase {
   private isPredicting = false;
   protected inferenceEnabled = true;
   protected isDetecting = false;
-  protected roi: ROI | null = null;
-  protected pendingRoi: ROI | null = null;
   private fDetFs: number = 0.5;
   private lastProcessedTime: number = 0; // In seconds
   protected lastFaceDetectionTime: number = 0; // In seconds
-  private methodHandler: MethodHandler;
+  private methodHandler: VitalLensAPIHandler;
   private detectStartedAt: number | null = null; // Watchdog clock, in seconds
   private detectPendingSince: number | null = null;
   private notReadyWarned = false;
@@ -65,7 +63,7 @@ export abstract class StreamProcessorBase {
     private frameIterator: IFrameIterator,
     protected bufferManager: BufferManager,
     protected faceDetectionWorker: IFaceDetectionWorker | null,
-    methodHandler: MethodHandler,
+    methodHandler: VitalLensAPIHandler,
     private onPredict: (result: VitalLensResult) => Promise<void>,
     protected onNoFace: () => Promise<void>,
     protected onStreamReset: () => Promise<void>,
@@ -177,15 +175,6 @@ export abstract class StreamProcessorBase {
   }
 
   /**
-   * Initializes the StreamProcessor, setting up a global ROI if provided.
-   */
-  init() {
-    if (!this.faceDetectionWorker && this.options.globalRoi) {
-      this.roi = this.options.globalRoi;
-    }
-  }
-
-  /**
    * Enable or disable the API inference step.
    */
   setInferenceEnabled(enabled: boolean) {
@@ -197,7 +186,6 @@ export abstract class StreamProcessorBase {
    */
   async start(): Promise<void> {
     await this.methodHandler.init();
-    this.init();
     this.isPaused = false;
     const iterator = this.frameIterator[Symbol.asyncIterator]();
 
@@ -207,22 +195,14 @@ export abstract class StreamProcessorBase {
 
         // Keep global ROI active
         if (this.options.globalRoi) {
-          const activeRoi = this.bufferManager.processTarget(
+          this.bufferManager.processTarget(
             this.options.globalRoi,
             currentTime,
             this.methodConfig
           );
-          if (activeRoi) {
-            this.pendingRoi = activeRoi;
-          }
         }
 
         this.checkDetectionWatchdog(currentTime);
-
-        if (this.pendingRoi) {
-          this.roi = this.pendingRoi;
-          this.pendingRoi = null;
-        }
 
         // Throttle to target FPS. Frame-paced iterators skip frames by capture time instead.
         if (this.frameIterator.isFramePaced?.()) {
@@ -248,14 +228,9 @@ export abstract class StreamProcessorBase {
         frame.retain();
 
         try {
-          // Add frame to buffer(s). Use buffer ROI for vitallens, otherwise pass this.roi
+          // Add frame to buffer(s)
           if (!this.bufferManager.isEmpty()) {
-            await this.bufferManager.add(
-              frame,
-              !this.methodConfig.method.startsWith('vitallens')
-                ? (this.roi ?? undefined)
-                : undefined
-            );
+            await this.bufferManager.add(frame);
           }
 
           // If inference enabled and buffers + method are ready, run a prediction
@@ -300,9 +275,6 @@ export abstract class StreamProcessorBase {
                   })
                   .finally(() => {
                     this.isPredicting = false;
-                    if (!this.methodConfig.method.startsWith('vitallens')) {
-                      mergedFrame.release();
-                    }
                   });
               });
             }
@@ -391,12 +363,10 @@ export abstract class StreamProcessorBase {
   }
 
   /**
-   * Clears the ROI and buffers.
+   * Clears the buffers.
    */
   reset(): void {
     this.generation++;
-    this.roi = null;
-    this.pendingRoi = null;
     this.bufferManager.cleanup();
     this.isPredicting = false;
   }

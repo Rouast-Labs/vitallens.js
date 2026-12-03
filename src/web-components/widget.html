@@ -162,7 +162,7 @@
     align-items: center;
     justify-content: space-between;
   }
-  #controls button, #navbar > button, #methodSelect {
+  #controls button, #navbar > button {
     background-color: #333;
     border: 1px solid #555;
     color: #fff;
@@ -172,7 +172,7 @@
     cursor: pointer;
     transition: background-color 0.2s;
   }
-  #controls button:hover, #navbar > button:hover, #methodSelect:hover {
+  #controls button:hover, #navbar > button:hover {
     background-color: #444;
   }
   #tabs-container {
@@ -211,7 +211,7 @@
   .dim-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2; display: none; }
   .progressMessage { position: absolute; z-index: 3; display: none; top: calc(50% + 50px); left: 50%; transform: translateX(-50%); font-size: 14px; color: white; text-align: center; }
   #errorPopup { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #b71c1c; color: white; padding: 10px 20px; border-radius: 5px; z-index: 1000; display: none; }
-  #methodContainer, #hintsContainer, #fpsDisplay { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  #hintsContainer, #fpsDisplay { display: flex; align-items: center; gap: 8px; font-size: 14px; }
   /* Tooltip Styles */
   .tooltip { position: relative; display: inline-block; cursor: pointer; }
   .tooltip .tooltip-label, .tooltip .tooltip-icon { vertical-align: middle; }
@@ -247,12 +247,6 @@
   </div>
   <div id="controls">
     <div id="fpsDisplay"><span class="fps-label">FPS:</span><span class="fps-value">N/A</span></div>
-    <div id="methodContainer">
-      <label for="methodSelect">Method:</label>
-      <select id="methodSelect">
-        <option value="vitallens" selected>VitalLens</option><option value="pos">POS</option><option value="chrom">CHROM</option><option value="g">G</option>
-      </select>
-    </div>
     <div id="hintsContainer">
       <div class="tooltip guidelines-tooltip">
         <span class="tooltip-label">Tips</span>

@@ -3,7 +3,7 @@
 
 import { StreamProcessorBase } from '../../src/processing/StreamProcessor.base';
 import { BufferManager } from '../../src/processing/BufferManager';
-import { MethodHandler } from '../../src/methods/MethodHandler';
+import { VitalLensAPIHandler } from '../../src/methods/VitalLensAPIHandler';
 import { IFrameIterator } from '../../src/types/IFrameIterator';
 import {
   ROI,
@@ -57,18 +57,13 @@ class TestStreamProcessor extends StreamProcessorBase {
     if (data && data.detections && data.detections.length > 0) {
       // Simulate the exact logic in StreamProcessor.browser.ts
       const detection = data.detections[0];
-      const activeRoi = this.bufferManager.processTarget(
+      this.bufferManager.processTarget(
         detection,
         data.timestamp,
         this.methodConfig
       );
-      if (activeRoi) {
-        this.pendingRoi = activeRoi;
-      }
     } else {
       // If no detections, trigger onNoFace and clean up.
-      this.roi = null;
-      this.pendingRoi = null;
       this.bufferManager.cleanup();
       this.onNoFace();
     }
@@ -107,7 +102,7 @@ let onFaceDetectedMock: vi.Mock;
 
 describe('StreamProcessor', () => {
   let mockBufferManager: vi.Mocked<BufferManager>;
-  let mockMethodHandler: vi.Mocked<MethodHandler>;
+  let mockMethodHandler: vi.Mocked<VitalLensAPIHandler>;
   let mockFrameIterator: vi.Mocked<IFrameIterator>;
   let onPredictMock: vi.Mock;
   let onNoFaceMock: vi.Mock;
@@ -131,7 +126,7 @@ describe('StreamProcessor', () => {
       isEmpty: vi.fn(() => false),
     } as unknown as vi.Mocked<BufferManager>;
 
-    // Create a mock MethodHandler that returns a fake state.
+    // Create a mock VitalLensAPIHandler that returns a fake state.
     mockMethodHandler = {
       process: vi.fn(async () => ({
         state: { data: new Float32Array([1, 2, 3]) },
@@ -139,7 +134,7 @@ describe('StreamProcessor', () => {
       getReady: vi.fn(() => true),
       init: vi.fn(),
       cleanup: vi.fn(),
-    } as unknown as vi.Mocked<MethodHandler>;
+    } as unknown as vi.Mocked<VitalLensAPIHandler>;
 
     // Create a mock FrameIterator that yields frames indefinitely.
     mockFrameIterator = {
@@ -164,26 +159,6 @@ describe('StreamProcessor', () => {
     onNoFaceMock = vi.fn(async () => {});
     onStreamResetMock = vi.fn(async () => {});
     onFaceDetectedMock = vi.fn();
-  });
-
-  test('should initialize with the correct global ROI', () => {
-    const processor = new TestStreamProcessor(
-      options,
-      () => methodConfig,
-      mockFrameIterator,
-      mockBufferManager,
-      null,
-      mockMethodHandler,
-      onPredictMock,
-      onNoFaceMock,
-      onStreamResetMock,
-      onFaceDetectedMock
-    );
-
-    processor.init();
-
-    // When a global ROI is provided and face detector is not used, the ROI should be set to global ROI.
-    expect((processor as any).roi).toEqual(options.globalRoi);
   });
 
   test('should start processing frames and trigger prediction via poll', async () => {

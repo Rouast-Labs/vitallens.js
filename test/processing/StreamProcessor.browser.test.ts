@@ -206,8 +206,6 @@ describe('StreamProcessor (Browser)', () => {
       });
       (processor as any).handleFaceDetectionResult(eventNoDetections);
 
-      // The ROI should be reset to null.
-      expect((processor as any).roi).toBeNull();
       // The buffer manager cleanup should be invoked.
       expect(fakeBufferManager.cleanup).toHaveBeenCalled();
       // And the onNoFace callback should be triggered.
@@ -224,7 +222,7 @@ describe('StreamProcessor (Browser)', () => {
         },
       });
 
-    it('should keep the ROI through a missed detection', () => {
+    it('should keep the buffers through a missed detection', () => {
       const calculatedROI = { x0: 12, y0: 22, x1: 48, y1: 58 };
       (checkROIValid as vi.Mock).mockReturnValue(true);
       (getROIForMethod as vi.Mock).mockReturnValue(calculatedROI);
@@ -234,18 +232,16 @@ describe('StreamProcessor (Browser)', () => {
       (processor as any).handleFaceDetectionResult(
         detectionEvent([{ x0: 10, y0: 20, x1: 50, y1: 60 }], 1.0)
       );
-      (processor as any).roi = calculatedROI;
       fakeBufferManager.cleanup.mockClear();
       dummyOnNoFace.mockClear();
 
       (processor as any).handleFaceDetectionResult(detectionEvent([], 1.5));
 
-      expect((processor as any).roi).toEqual(calculatedROI);
       expect(fakeBufferManager.cleanup).not.toHaveBeenCalled();
       expect(dummyOnNoFace).not.toHaveBeenCalled();
     });
 
-    it('should drop the ROI once no face was found for the hold time', () => {
+    it('should clear the buffers once no face was found for the hold time', () => {
       const calculatedROI = { x0: 12, y0: 22, x1: 48, y1: 58 };
       (checkROIValid as vi.Mock).mockReturnValue(true);
       (getROIForMethod as vi.Mock).mockReturnValue(calculatedROI);
@@ -255,18 +251,18 @@ describe('StreamProcessor (Browser)', () => {
       (processor as any).handleFaceDetectionResult(
         detectionEvent([{ x0: 10, y0: 20, x1: 50, y1: 60 }], 1.0)
       );
-      (processor as any).roi = calculatedROI;
+      fakeBufferManager.cleanup.mockClear();
       dummyOnNoFace.mockClear();
 
       (processor as any).handleFaceDetectionResult(detectionEvent([], 2.0));
       expect(dummyOnNoFace).not.toHaveBeenCalled();
       (processor as any).handleFaceDetectionResult(detectionEvent([], 3.0));
 
-      expect((processor as any).roi).toBeNull();
+      expect(fakeBufferManager.cleanup).toHaveBeenCalled();
       expect(dummyOnNoFace).toHaveBeenCalled();
     });
 
-    it('should set pendingRoi when processTarget returns an active ROI', () => {
+    it('should pass the ROI of a detection to processTarget', () => {
       const mockDetection = { x0: 10, y0: 20, x1: 50, y1: 60 };
       const calculatedROI = { x0: 12, y0: 22, x1: 48, y1: 58 };
 
@@ -301,35 +297,6 @@ describe('StreamProcessor (Browser)', () => {
         2.5,
         methodConfig
       );
-      // The processor's pending ROI should be updated.
-      expect((processor as any).pendingRoi).toEqual(calculatedROI);
-    });
-
-    it('should not update pendingRoi when processTarget returns null', () => {
-      const mockDetection = { x0: 10, y0: 20, x1: 50, y1: 60 };
-      const calculatedROI = { x0: 12, y0: 22, x1: 48, y1: 58 };
-
-      (checkROIValid as vi.Mock).mockReturnValue(true);
-      (getROIForMethod as vi.Mock).mockReturnValue(calculatedROI);
-
-      // Simulate Planner returning null (e.g. "Ignore" action)
-      (fakeBufferManager.processTarget as vi.Mock).mockReturnValue(null);
-
-      // Reset pendingRoi to ensure it stays null
-      (processor as any).pendingRoi = null;
-
-      const eventWithDetections = new MessageEvent('message', {
-        data: {
-          id: 3,
-          detections: [mockDetection],
-          probeInfo: { width: 640, height: 480 },
-          timestamp: 3.0,
-        },
-      });
-      (processor as any).handleFaceDetectionResult(eventWithDetections);
-
-      expect(fakeBufferManager.processTarget).toHaveBeenCalled();
-      expect((processor as any).pendingRoi).toBeNull();
     });
   });
 

@@ -15,19 +15,18 @@ new VitalLens(options)
 
 **Method Options:**
 
-You can choose from several rPPG methods to control how inference is performed:
+You can choose which VitalLens model is used:
 
 - `vitallens`: **(Recommended)** Uses the VitalLens API and automatically selects the best model available for your API key (e.g., VitalLens 2.0 with HRV support).
 - `vitallens-2.0`: Forces the use of the VitalLens 2.0 model.
 - `vitallens-1.0` / `vitallens-1.1`: Forces the use of older model versions.
-- `pos`, `chrom`, `g`: Classic rPPG algorithms that run locally (in the browser or Node.js) and do not require an API key.
 
 **Parameters:**
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
-| `method` | `string` | The rPPG method to be used for inference (see options above). | `'vitallens'` |
-| `apiKey` | `string` | Your API Key. Required if `method` starts with `vitallens`. | `undefined` |
+| `method` | `string` | The VitalLens model to be used for inference (see options above). | `'vitallens'` |
+| `apiKey` | `string` | Your API Key. Required unless `proxyUrl` is set. | `undefined` |
 | `proxyUrl` | `string` | URL to a backend proxy to hide your API Key (Recommended for production). | `undefined` |
 | `waveformMode` | `string` | How waveforms are returned: `"incremental"`, `"windowed"`, or `"global"`. | `'incremental'` |
 | `fDetFs` | `number` | Face detection frequency in Hz (Live stream only). | `1.0` |

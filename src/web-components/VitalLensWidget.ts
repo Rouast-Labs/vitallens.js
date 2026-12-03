@@ -1,6 +1,6 @@
 import { canDefineElements } from './SafeHTMLElement';
 import { VitalLensBase, SessionState } from './VitalLensBase';
-import { Method, VitalLensOptions, VitalLensResult } from '../types';
+import { VitalLensOptions, VitalLensResult } from '../types';
 import widget from './widget.html';
 import logoUrl from '../../assets/logo.svg';
 import {
@@ -106,7 +106,6 @@ export class VitalLensWidget extends VitalLensBase {
   protected webcamModeButtonElement!: HTMLButtonElement;
   protected fileModeButtonElement!: HTMLButtonElement;
   protected controlButtonElement!: HTMLButtonElement;
-  protected methodSelectElement!: HTMLSelectElement;
   protected fpsValueElement!: HTMLElement;
   protected downloadButtonElement!: HTMLButtonElement;
   protected vitalsDimmerElement!: HTMLElement;
@@ -116,7 +115,6 @@ export class VitalLensWidget extends VitalLensBase {
 
   protected charts: Record<string, Chart> = {};
   protected videoFileLoaded: File | null = null;
-  protected currentMethod: Method = 'vitallens';
   protected mode: string = '';
   protected debug: boolean = false;
   protected readonly ecoModeFps: number = 15;
@@ -198,7 +196,6 @@ export class VitalLensWidget extends VitalLensBase {
       this.shadowRoot!.querySelector('#fileModeButton')!;
     this.controlButtonElement =
       this.shadowRoot!.querySelector('#controlButton')!;
-    this.methodSelectElement = this.shadowRoot!.querySelector('#methodSelect')!;
     this.fpsValueElement = this.shadowRoot!.querySelector(
       '#fpsDisplay .fps-value'
     )!;
@@ -215,27 +212,25 @@ export class VitalLensWidget extends VitalLensBase {
 
   // Update initVitalLensInstance to trigger the metadata sync
   protected async initVitalLensInstance(): Promise<void> {
-    const selectedMethod =
-      (this.methodSelectElement.value as Method) || 'vitallens';
-    if (this.vitalLensInstance && this.currentMethod === selectedMethod) return;
+    if (this.vitalLensInstance) return;
 
-    this.currentMethod = selectedMethod;
     this.waveformPlayer.setFps(this.ecoModeFps);
 
     const options: Partial<VitalLensOptions> = {
-      method: this.currentMethod,
+      method: 'vitallens',
       overrideFpsTarget: this.ecoModeFps,
       waveformMode: this.mode === 'webcam' ? 'incremental' : 'global',
     };
 
     await super.initVitalLensInstance(options);
     this.configureVitalMeta();
+    this.listenForFileProgress();
+  }
 
-    if (this.vitalLensInstance) {
-      this.vitalLensInstance.addEventListener('fileProgress', (e) =>
-        this.handleVideoProgressEvent(e as string)
-      );
-    }
+  private listenForFileProgress() {
+    this.vitalLensInstance?.addEventListener('fileProgress', (e) =>
+      this.handleVideoProgressEvent(e as string)
+    );
   }
 
   // Add this new method
@@ -693,17 +688,6 @@ export class VitalLensWidget extends VitalLensBase {
     }
   }
 
-  private async restartMode() {
-    if (this.vitalLensInstance) {
-      await this.vitalLensInstance.close();
-      this.vitalLensInstance = undefined;
-    }
-    await this.startMode(this.mode, false, true);
-    if (this.mode === 'file' && this.videoFileLoaded) {
-      this.loadAndProcessFile(this.videoFileLoaded);
-    }
-  }
-
   private setupWebcamUI() {
     this.dropZoneElement.style.display = 'none';
     this.hideVideoLoader();
@@ -848,9 +832,6 @@ export class VitalLensWidget extends VitalLensBase {
         this.loadAndProcessFile(file);
       }
     });
-    this.methodSelectElement.addEventListener('change', () =>
-      this.restartMode()
-    );
     this.controlButtonElement.addEventListener('click', () => {
       if (this.mode === 'webcam' && this.vitalLensInstance) {
         if (this.isProcessingFlag) {
@@ -990,12 +971,9 @@ export class VitalLensWidget extends VitalLensBase {
   }
 
   private setBufferingTimeout() {
-    const buffering = this.currentMethod.startsWith('vitallens');
     this.bufferingTimeout = window.setTimeout(() => {
       this.showVitalsLoader(
-        buffering
-          ? 'Make sure your internet connection is stable. Buffering...'
-          : 'Loading...'
+        'Make sure your internet connection is stable. Buffering...'
       );
     }, 500);
   }
