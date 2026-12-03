@@ -94,7 +94,6 @@ describe('VitalLensController (Browser)', () => {
   const mockOptions: VitalLensOptions = {
     apiKey: 'test-key',
     method: 'vitallens',
-    requestMode: 'rest',
     proxyUrl: 'mock-url',
   };
 

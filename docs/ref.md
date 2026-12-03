@@ -13,7 +13,7 @@ The `VitalLens` class is the main entry point for the library.
 new VitalLens(options)
 ```
 
-**Method Options:**
+**Model Options:**
 
 You can choose which VitalLens model is used:
 

@@ -68,9 +68,9 @@ export class BufferManager {
     targetRoi: ROI,
     timestamp: number,
     methodConfig: MethodConfig
-  ): ROI | null {
+  ): void {
     this.ensurePlanner(methodConfig);
-    if (!this.planner) return null;
+    if (!this.planner) return;
 
     const activeBuffers = Array.from(this.buffers.entries()).map(
       ([id, data]) => ({
@@ -104,15 +104,12 @@ export class BufferManager {
         lastSeen: timestamp,
         roi: targetRoi,
       });
-      return targetRoi;
     } else if (action.action === 'KeepAlive') {
       const matchedId = action.matched_id;
       if (matchedId && this.buffers.has(matchedId)) {
         this.buffers.get(matchedId)!.lastSeen = timestamp;
-        return this.buffers.get(matchedId)!.roi;
       }
     }
-    return null;
   }
 
   poll(

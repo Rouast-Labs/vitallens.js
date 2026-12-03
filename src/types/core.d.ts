@@ -25,7 +25,7 @@ export type Vital =
   | (string & {});
 
 /**
- * Represents the rPPG methods.
+ * Represents the VitalLens models.
  */
 export type Method =
   | 'vitallens'
@@ -43,7 +43,6 @@ export interface VitalLensOptions {
   proxyUrl?: string;
   origin?: 'vitallens.js' | 'test';
   waveformMode?: 'incremental' | 'windowed' | 'global';
-  requestMode?: 'rest';
   overrideFpsTarget?: number;
   globalRoi?: ROI;
   fDetFs?: number;
@@ -51,7 +50,7 @@ export interface VitalLensOptions {
 }
 
 /**
- * Options for configuring a method.
+ * Configuration of the resolved model.
  */
 export interface MethodConfig {
   method: Method;

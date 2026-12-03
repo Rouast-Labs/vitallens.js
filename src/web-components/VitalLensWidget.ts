@@ -169,7 +169,7 @@ export class VitalLensWidget extends VitalLensBase {
     this.bindEvents();
     window.addEventListener('resize', this._handleResizeBound);
 
-    this.startMode('webcam', true, false).catch((err) =>
+    this.startMode('webcam').catch((err) =>
       console.error('Failed to start webcam mode:', err)
     );
   }
@@ -656,19 +656,13 @@ export class VitalLensWidget extends VitalLensBase {
     }
   }
 
-  protected async startMode(
-    modeToStart: string,
-    initUI: boolean,
-    restartVitalLens: boolean
-  ) {
+  protected async startMode(modeToStart: string) {
     this.mode = modeToStart;
-    if (!this.vitalLensInstance || restartVitalLens) {
+    if (!this.vitalLensInstance) {
       await this.initVitalLensInstance();
     }
-    if (initUI) {
-      if (modeToStart === 'webcam') this.setupWebcamUI();
-      else this.setupFileModeUI();
-    }
+    if (modeToStart === 'webcam') this.setupWebcamUI();
+    else this.setupFileModeUI();
     this.resetUI();
     if (this.mode === 'webcam') {
       await this.setupWebcam();
@@ -750,7 +744,7 @@ export class VitalLensWidget extends VitalLensBase {
     if (this.mode === 'file') {
       this.resetVideoFileView();
     }
-    await this.startMode(newMode, true, false);
+    await this.startMode(newMode);
   }
 
   private handleVideoProgressEvent(message: string): void {
@@ -774,7 +768,7 @@ export class VitalLensWidget extends VitalLensBase {
 
     if (this.mode === 'webcam') {
       try {
-        await this.startMode('webcam', true, false);
+        await this.startMode('webcam');
       } catch (err) {
         console.error('Failed to automatically restart webcam mode:', err);
         this.showError(

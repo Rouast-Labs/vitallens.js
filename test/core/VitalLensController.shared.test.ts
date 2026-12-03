@@ -97,7 +97,6 @@ describe('VitalLensControllerBase', () => {
   const mockOptions: VitalLensOptions = {
     apiKey: 'test-key',
     method: 'vitallens',
-    requestMode: 'rest',
   };
   let mockStreamProcessor: Partial<IStreamProcessor>;
 

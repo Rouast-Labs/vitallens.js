@@ -140,7 +140,7 @@ export abstract class VitalLensControllerBase implements IVitalLensController {
   ): IStreamProcessor;
 
   /**
-   * Creates the appropriate method handler based on the options.
+   * Creates the API handler.
    * @param options - Configuration options.
    * @returns The method handler instance.
    */

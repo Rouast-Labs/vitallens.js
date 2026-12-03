@@ -90,7 +90,6 @@ describe('VitalLensAPIHandler', () => {
   const mockOptionsREST: VitalLensOptions = {
     apiKey: 'test-key',
     method: 'vitallens',
-    requestMode: 'rest',
   };
   const mockFrame = {
     getUint8Array: vi.fn().mockReturnValue(new Uint8Array([1, 2, 3])),

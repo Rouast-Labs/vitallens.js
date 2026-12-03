@@ -84,13 +84,10 @@ describe('BufferManager', () => {
     it('creates a new FrameBuffer when action is Create', () => {
       mockPlanner.evaluateTarget.mockReturnValueOnce({ action: 'Create' });
 
-      const result = bufferManager.processTarget(
-        mockROI,
-        1000,
-        mockMethodConfigVitalLens
-      );
+      bufferManager.processTarget(mockROI, 1000, mockMethodConfigVitalLens);
 
-      expect(result).toEqual(mockROI);
+      const internalBuffer = (bufferManager as any).buffers.get('mock-uuid');
+      expect(internalBuffer.roi).toEqual(mockROI);
       expect(bufferManager.isEmpty()).toBe(false);
     });
 
@@ -104,28 +101,19 @@ describe('BufferManager', () => {
         action: 'KeepAlive',
         matched_id: 'mock-uuid',
       });
-      const result = bufferManager.processTarget(
-        mockROI,
-        2000,
-        mockMethodConfigVitalLens
-      );
+      bufferManager.processTarget(mockROI, 2000, mockMethodConfigVitalLens);
 
-      expect(result).toEqual(mockROI);
       // Access private map to check if lastSeen updated
       const internalBuffer = (bufferManager as any).buffers.get('mock-uuid');
       expect(internalBuffer.lastSeen).toBe(2000);
     });
 
-    it('returns null when action is Ignore', () => {
+    it('creates no buffer when action is Ignore', () => {
       mockPlanner.evaluateTarget.mockReturnValueOnce({ action: 'Ignore' });
 
-      const result = bufferManager.processTarget(
-        mockROI,
-        1000,
-        mockMethodConfigVitalLens
-      );
+      bufferManager.processTarget(mockROI, 1000, mockMethodConfigVitalLens);
 
-      expect(result).toBeNull();
+      expect(bufferManager.isEmpty()).toBe(true);
     });
   });
 

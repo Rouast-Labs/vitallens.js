@@ -71,13 +71,9 @@ A file processing interface. It presents a simple start screen to prompt the use
 
 ## `<vitallens-widget>`
 
-<div align="center">
-  <img src="https://raw.githubusercontent.com/Rouast-Labs/vitallens.js/main/assets/widget.png" alt="vitallens.js widget screenshot" width="600">
-</div>
-
 The advanced "Unified" widget. It provides a robust developer interface for switching between **Webcam** and **File** modes and visualizing the raw data streams in real-time. It also includes an option to export the data as JSON.
 
-**Best for:** Developer tools, data analysis, debugging, and testing configurations.
+**Best for:** Developer tools, data analysis, and debugging.
 
 ```html
 <vitallens-widget api-key="YOUR_KEY"></vitallens-widget>

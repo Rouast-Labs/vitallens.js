@@ -66,7 +66,6 @@ describe('VitalLensController (Node)', () => {
   const mockOptions: VitalLensOptions = {
     apiKey: 'test-key',
     method: 'vitallens',
-    requestMode: 'rest',
   };
 
   beforeEach(() => {

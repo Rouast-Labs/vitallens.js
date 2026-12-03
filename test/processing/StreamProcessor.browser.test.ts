@@ -224,9 +224,6 @@ describe('StreamProcessor (Browser)', () => {
       const calculatedROI = { x0: 12, y0: 22, x1: 48, y1: 58 };
       (checkROIValid as vi.Mock).mockReturnValue(true);
       (getROIForMethod as vi.Mock).mockReturnValue(calculatedROI);
-      (fakeBufferManager.processTarget as vi.Mock).mockReturnValue(
-        calculatedROI
-      );
       (processor as any).handleFaceDetectionResult(
         detectionEvent([{ x0: 10, y0: 20, x1: 50, y1: 60 }], 1.0)
       );
@@ -243,9 +240,6 @@ describe('StreamProcessor (Browser)', () => {
       const calculatedROI = { x0: 12, y0: 22, x1: 48, y1: 58 };
       (checkROIValid as vi.Mock).mockReturnValue(true);
       (getROIForMethod as vi.Mock).mockReturnValue(calculatedROI);
-      (fakeBufferManager.processTarget as vi.Mock).mockReturnValue(
-        calculatedROI
-      );
       (processor as any).handleFaceDetectionResult(
         detectionEvent([{ x0: 10, y0: 20, x1: 50, y1: 60 }], 1.0)
       );
@@ -266,9 +260,6 @@ describe('StreamProcessor (Browser)', () => {
 
       (checkROIValid as vi.Mock).mockReturnValue(true);
       (getROIForMethod as vi.Mock).mockReturnValue(calculatedROI);
-      (fakeBufferManager.processTarget as vi.Mock).mockReturnValue(
-        calculatedROI
-      );
 
       const probeInfo = { width: 640, height: 480 };
       const eventWithDetections = new MessageEvent('message', {

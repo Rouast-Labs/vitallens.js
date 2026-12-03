@@ -51,7 +51,7 @@ describe('FrameIteratorFactory', () => {
   let factory: FrameIteratorFactory;
 
   describe('createFileFrameIterator', () => {
-    it('should create a FileFrameIterator for "vitallens" method', () => {
+    it('should create a FileFrameIterator', () => {
       const videoInput = 'test.mp4';
       // Create a factory with options that indicate "vitallens" is the selected method.
       factory = new FrameIteratorFactory(
