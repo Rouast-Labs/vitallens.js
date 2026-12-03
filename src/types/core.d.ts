@@ -61,8 +61,6 @@ export interface MethodConfig {
   minWindowLength: number;
   minWindowLengthState?: number;
   maxWindowLength: number;
-  requiresState: boolean;
-  bufferOffset: number;
   supportedVitals: Vital[];
 }
 

@@ -17,8 +17,6 @@ describe('SessionAdapter', () => {
         minWindowLength: 10,
         maxWindowLength: 10,
         minWindowLengthState: 16,
-        requiresState: false,
-        bufferOffset: 1,
         supportedVitals: ['heart_rate', 'ppg_waveform', 'respiratory_rate'],
       };
 

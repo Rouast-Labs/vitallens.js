@@ -94,8 +94,6 @@ const methodConfig: MethodConfig = {
   roiMethod: 'face',
   minWindowLength: 5,
   maxWindowLength: 10,
-  requiresState: false,
-  bufferOffset: 1,
   supportedVitals: ['heart_rate', 'ppg_waveform'],
 };
 let onFaceDetectedMock: vi.Mock;

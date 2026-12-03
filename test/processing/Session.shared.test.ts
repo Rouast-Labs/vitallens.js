@@ -32,8 +32,6 @@ describe('Session', () => {
       fpsTarget: 30,
       minWindowLength: 10,
       maxWindowLength: 10,
-      requiresState: false,
-      bufferOffset: 1,
       supportedVitals: ['heart_rate', 'ppg_waveform'],
     };
     options = {

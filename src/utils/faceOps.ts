@@ -99,68 +99,6 @@ export function getRepresentativeROI(rois: ROI[]): ROI {
 }
 
 /**
- * Check whether a face is sufficiently inside the ROI.
- * @param face - The face represented as an ROI { x0, y0, x1, y1 }.
- * @param roi - The region of interest (ROI) represented as { x0, y0, x1, y1 }.
- * @param percentageRequiredInsideROI - Percentage of the face's width and height required to remain inside the ROI.
- * @returns True if the face is sufficiently inside the ROI.
- */
-export function checkFaceInROI(
-  face: ROI,
-  roi: ROI,
-  percentageRequiredInsideROI: [number, number] = [0.5, 0.5]
-): boolean {
-  const faceRight = face.x1;
-  const faceBottom = face.y1;
-
-  const roiRight = roi.x1;
-  const roiBottom = roi.y1;
-
-  const requiredWidth = percentageRequiredInsideROI[0] * (face.x1 - face.x0);
-  const requiredHeight = percentageRequiredInsideROI[1] * (face.y1 - face.y0);
-
-  const isWidthInsideROI =
-    faceRight - roi.x0 >= requiredWidth && roiRight - face.x0 >= requiredWidth;
-
-  const isHeightInsideROI =
-    faceBottom - roi.y0 >= requiredHeight &&
-    roiBottom - face.y0 >= requiredHeight;
-
-  return isWidthInsideROI && isHeightInsideROI;
-}
-
-/**
- * Check whether an ROI is sufficiently inside a face.
- * @param roi - The region of interest (ROI) represented as { x0, y0, x1, y1 }.
- * @param face - The face represented as an ROI { x0, y0, x1, y1 }.
- * @param percentageRequiredInsideFace - Percentage of the ROI's width and height required to remain inside the face.
- * @returns True if the ROI is sufficiently inside the face.
- */
-export function checkROIInFace(
-  roi: ROI,
-  face: ROI,
-  percentageRequiredInsideFace: [number, number] = [0.5, 0.5]
-): boolean {
-  const roiRight = roi.x1;
-  const roiBottom = roi.y1;
-
-  const faceRight = face.x1;
-  const faceBottom = face.y1;
-
-  const requiredWidth = percentageRequiredInsideFace[0] * (roi.x1 - roi.x0);
-  const requiredHeight = percentageRequiredInsideFace[1] * (roi.y1 - roi.y0);
-
-  const isWidthInsideFace =
-    roiRight - face.x0 >= requiredWidth && faceRight - roi.x0 >= requiredWidth;
-
-  const isHeightInsideFace =
-    roiBottom - face.y0 >= requiredHeight &&
-    faceBottom - roi.y0 >= requiredHeight;
-
-  return isWidthInsideFace && isHeightInsideFace;
-}
-
-/**
  * Check whether an ROI is valid.
  * @param roi - The region of interest (ROI) represented as { x0, y0, x1, y1 }.
  * @returns True if the ROI is valid, else False

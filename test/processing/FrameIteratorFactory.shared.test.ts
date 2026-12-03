@@ -44,8 +44,6 @@ const methodConfig: MethodConfig = {
   roiMethod: 'face',
   minWindowLength: 5,
   maxWindowLength: 10,
-  requiresState: false,
-  bufferOffset: 1,
   supportedVitals: ['ppg_waveform', 'heart_rate'],
 };
 

@@ -1,8 +1,6 @@
 import {
   getROIForMethod,
   getRepresentativeROI,
-  checkFaceInROI,
-  checkROIInFace,
   getVitalMetadata,
 } from '../../src/utils/faceOps';
 import { MethodConfig, ROI } from '../../src/types/core';
@@ -38,8 +36,6 @@ describe('getROIForMethod', () => {
       fpsTarget: 1,
       minWindowLength: 0,
       maxWindowLength: 10,
-      requiresState: false,
-      bufferOffset: 1,
       supportedVitals: [],
     };
     const clipDims = { width: 220, height: 300 };
@@ -74,59 +70,6 @@ describe('getRepresentativeROI', () => {
     ];
     const result = getRepresentativeROI(rois);
     expect(result).toEqual({ x0: 5, y0: 5, x1: 17, y1: 17 });
-  });
-});
-
-describe('checkFaceInROI', () => {
-  it('returns true if the face is sufficiently inside the ROI', () => {
-    const face = { x0: 10, y0: 10, x1: 19, y1: 19 };
-    const roi = { x0: 0, y0: 0, x1: 30, y1: 30 };
-    const result = checkFaceInROI(face, roi);
-    expect(result).toBe(true);
-  });
-
-  it('returns false if the face is not sufficiently inside the ROI', () => {
-    const face = { x0: 22, y0: 22, x1: 40, y1: 40 };
-    const roi = { x0: 0, y0: 0, x1: 30, y1: 30 };
-    const result = checkFaceInROI(face, roi);
-    expect(result).toBe(false);
-  });
-});
-
-describe('checkROIInFace', () => {
-  it('returns true if the ROI is sufficiently inside the face', () => {
-    const roi: ROI = { x0: 15, y0: 15, x1: 25, y1: 25 };
-    const face: ROI = { x0: 10, y0: 10, x1: 30, y1: 30 };
-    const result = checkROIInFace(roi, face);
-    expect(result).toBe(true);
-  });
-
-  it('returns false if the ROI is not sufficiently inside the face', () => {
-    const roi: ROI = { x0: 5, y0: 5, x1: 15, y1: 15 };
-    const face: ROI = { x0: 20, y0: 20, x1: 40, y1: 40 };
-    const result = checkROIInFace(roi, face);
-    expect(result).toBe(false);
-  });
-
-  it('returns true if the ROI is exactly the same as the face', () => {
-    const roi: ROI = { x0: 10, y0: 10, x1: 30, y1: 30 };
-    const face: ROI = { x0: 10, y0: 10, x1: 30, y1: 30 };
-    const result = checkROIInFace(roi, face);
-    expect(result).toBe(true);
-  });
-
-  it('returns false if the ROI is only partially inside the face', () => {
-    const roi: ROI = { x0: 25, y0: 25, x1: 40, y1: 40 };
-    const face: ROI = { x0: 10, y0: 10, x1: 30, y1: 30 };
-    const result = checkROIInFace(roi, face);
-    expect(result).toBe(false);
-  });
-
-  it('returns true if the ROI is much smaller but fully inside the face', () => {
-    const roi: ROI = { x0: 15, y0: 15, x1: 18, y1: 18 };
-    const face: ROI = { x0: 10, y0: 10, x1: 30, y1: 30 };
-    const result = checkROIInFace(roi, face);
-    expect(result).toBe(true);
   });
 });
 

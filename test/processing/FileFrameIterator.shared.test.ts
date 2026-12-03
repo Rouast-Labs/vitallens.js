@@ -130,8 +130,6 @@ const dummyMethodConfig: MethodConfig = {
   maxWindowLength: 3,
   minWindowLength: 1,
   inputSize: 224,
-  requiresState: false,
-  bufferOffset: 1,
   supportedVitals: ['heart_rate', 'ppg_waveform'],
 };
 
