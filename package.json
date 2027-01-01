@@ -77,8 +77,8 @@
     "README.md"
   ],
   "dependencies": {
-    "@ffmpeg/ffmpeg": "^0.12.15",
-    "@ffmpeg/util": "^0.12.2",
+    "@ffmpeg/ffmpeg": "^0.13.0",
+    "@ffmpeg/util": "^0.13.0",
     "chart.js": "^4.4.7",
     "fluent-ffmpeg": "^2.1.3",
     "vitallens-core": "0.5.1"
